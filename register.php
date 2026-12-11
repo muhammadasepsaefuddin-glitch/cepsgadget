@@ -1,0 +1,8 @@
+<?php
+require_once 'config/database.php';require_once 'includes/functions.php';if(current_user()){header('Location: index.php');exit;}
+$error='';if($_SERVER['REQUEST_METHOD']==='POST'){$name=trim($_POST['name']??'');$email=trim($_POST['email']??'');$phone=trim($_POST['phone']??'');$pass=$_POST['password']??'';
+ if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($pass)<8)$error='Lengkapi data dengan benar. Password minimal 8 karakter.';
+ else{try{$st=$pdo->prepare("INSERT INTO users(name,email,phone,password) VALUES(?,?,?,?)");$st->execute([$name,$email,$phone,password_hash($pass,PASSWORD_DEFAULT)]);set_flash('Pendaftaran berhasil. Silakan masuk.');header('Location: login.php');exit;}catch(PDOException $e){$error='Email sudah terdaftar atau data tidak valid.';}}}
+$pageTitle='Daftar';require 'includes/header.php';?>
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="content-card p-4"><h2 class="fw-bold mb-3">Buat Akun</h2><?php if($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?><form method="post"><label class="form-label">Nama Lengkap</label><input class="form-control mb-3" name="name" required><label class="form-label">Email</label><input class="form-control mb-3" type="email" name="email" required><label class="form-label">Nomor Telepon</label><input class="form-control mb-3" name="phone"><label class="form-label">Password</label><input class="form-control mb-3" type="password" name="password" minlength="8" required><button class="btn btn-primary w-100">Daftar</button></form><p class="mt-3 mb-0">Sudah punya akun? <a href="login.php">Masuk</a></p></div></div></div>
+<?php require 'includes/footer.php'; ?>

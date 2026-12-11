@@ -1,0 +1,6 @@
+<?php
+require_once 'config/database.php';require_once 'includes/functions.php';if(current_user()){header('Location: index.php');exit;}
+$error='';if($_SERVER['REQUEST_METHOD']==='POST'){$st=$pdo->prepare("SELECT * FROM users WHERE email=? AND is_active=1 LIMIT 1");$st->execute([trim($_POST['email']??'')]);$u=$st->fetch();if($u&&password_verify($_POST['password']??'',$u['password'])){session_regenerate_id(true);$_SESSION['user']=['id'=>$u['id'],'name'=>$u['name'],'email'=>$u['email'],'role'=>$u['role']];header('Location: '.($u['role']==='admin'?'admin/index.php':'index.php'));exit;}else $error='Email atau password salah.';}
+$pageTitle='Masuk';require 'includes/header.php';?>
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5"><div class="content-card p-4"><h2 class="fw-bold mb-3">Masuk CEPS GADGET</h2><?php if($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?><form method="post"><label class="form-label">Email</label><input class="form-control mb-3" type="email" name="email" required><label class="form-label">Password</label><input class="form-control mb-3" type="password" name="password" required><button class="btn btn-primary w-100">Masuk</button></form><p class="mt-3 mb-0">Belum punya akun? <a href="register.php">Daftar</a></p></div></div></div>
+<?php require 'includes/footer.php'; ?>
